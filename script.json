@@ -1,0 +1,102 @@
+// USUARIOS GUARDIAS
+const guardias = {
+    guardia1: "1234",
+    guardia2: "5678"
+};
+
+let guardiaActivo = "";
+
+// ELEMENTOS
+const loginContainer = document.getElementById("loginContainer");
+const panelContainer = document.getElementById("panelContainer");
+
+const usuarioInput = document.getElementById("usuarioInput");
+const passwordInput = document.getElementById("passwordInput");
+const loginBtn = document.getElementById("loginBtn");
+const loginError = document.getElementById("loginError");
+
+const loteInput = document.getElementById("loteInput");
+const manzanaInput = document.getElementById("manzanaInput");
+const codigoInput = document.getElementById("codigoInput");
+
+const registrarBtn = document.getElementById("registrarBtn");
+
+const buscarCodigoInput = document.getElementById("buscarCodigoInput");
+const buscarBtn = document.getElementById("buscarBtn");
+const resultado = document.getElementById("resultado");
+
+const logoutBtn = document.getElementById("logoutBtn");
+
+// LOGIN
+loginBtn.addEventListener("click", () => {
+    const usuario = usuarioInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (guardias[usuario] && guardias[usuario] === password) {
+        guardiaActivo = usuario;
+        loginContainer.classList.add("hidden");
+        panelContainer.classList.remove("hidden");
+        loginError.textContent = "";
+    } else {
+        loginError.textContent = "Usuario o contraseña incorrectos";
+    }
+});
+
+// LOGOUT
+logoutBtn.addEventListener("click", () => {
+    guardiaActivo = "";
+    panelContainer.classList.add("hidden");
+    loginContainer.classList.remove("hidden");
+});
+
+// REGISTRAR INGRESO
+registrarBtn.addEventListener("click", () => {
+    const lote = loteInput.value;
+    const manzana = manzanaInput.value.toUpperCase();
+    const codigo = codigoInput.value.toUpperCase();
+
+    if (!lote || !manzana || !codigo) {
+        alert("Complete todos los campos");
+        return;
+    }
+
+    let accesos = JSON.parse(localStorage.getItem("accesos")) || {};
+
+    if (accesos[codigo]) {
+        alert("Este código ya fue usado");
+        return;
+    }
+
+    accesos[codigo] = {
+        lote,
+        manzana,
+        guardia: guardiaActivo,
+        fecha: new Date().toLocaleString()
+    };
+
+    localStorage.setItem("accesos", JSON.stringify(accesos));
+    alert("Acceso registrado correctamente");
+
+    loteInput.value = "";
+    manzanaInput.value = "";
+    codigoInput.value = "";
+});
+
+// BUSCAR ACCESO
+buscarBtn.addEventListener("click", () => {
+    const codigo = buscarCodigoInput.value.toUpperCase();
+    const accesos = JSON.parse(localStorage.getItem("accesos")) || {};
+
+    if (accesos[codigo]) {
+        const r = accesos[codigo];
+        resultado.innerHTML = `
+            <p><strong>Código:</strong> ${codigo}</p>
+            <p><strong>Lote:</strong> ${r.lote}</p>
+            <p><strong>Manzana:</strong> ${r.manzana}</p>
+            <p><strong>Guardia:</strong> ${r.guardia}</p>
+            <p><strong>Fecha:</strong> ${r.fecha}</p>
+        `;
+    } else {
+        resultado.textContent = "No se encontró el código";
+    }
+});
